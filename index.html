@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WPK Soziale Medien - AGG Goslar</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap');
+
+        :root {
+            --primary: #ffffff;
+            --glass: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text: #ffffff;
+            --accent: #ffeb3b; /* Gelb für Akzente */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- LOGIN SCREEN --- */
+        #login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .login-box {
+            background: var(--glass);
+            padding: 3rem;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .login-box h2 {
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            outline: none;
+        }
+
+        button.login-btn {
+            width: 100%;
+            padding: 10px;
+            background: var(--accent);
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 10px;
+        }
+
+        button.login-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .error-msg {
+            color: #ff6b6b;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(0,0,0,0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+        }
+
+        .menu ul {
+            display: flex;
+            list-style: none;
+        }
+
+        .menu ul li {
+            margin-left: 30px;
+        }
+
+        .menu ul li a {
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        .menu ul li a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--accent);
+            transition: width 0.3s;
+        }
+
+        .menu ul li a:hover::after {
+            width: 100%;
+        }
+
+        /* --- CONTENT SLIDES --- */
+        .presentation-container {
+            display: none; /* Hidden until login */
+        }
+
+        section {
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 80px 20px;
+            position: relative;
+        }
+
+        .slide-content {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 3rem;
+            border-radius: 30px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+            max-width: 1000px;
+            width: 100%;
+            backdrop-filter: blur(8px);
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 1s ease;
+        }
+
+        section.active .slide-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            background: -webkit-linear-gradient(#fff, #ddd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            color: var(--accent);
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            margin-top: 10px;
+            font-weight: 300;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        ul li {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        ul li i {
+            color: var(--accent);
+            margin-right: 15px;
+            font-size: 1rem;
+        }
+
+        .highlight {
+            background: rgba(255, 235, 59, 0.2);
+            padding: 0 5px;
+            border-radius: 4px;
+        }
+
+        /* Specific Slide Styles */
+        .title-slide { text-align: center; }
+        .grid-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+        
+        .source-link {
+            display: block;
+            color: #ddd;
+            text-decoration: underline;
+            margin-bottom: 5px;
+            font-size: 0.8rem;
+            word-break: break-all;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            h2 { font-size: 1.8rem; }
+            .grid-content { grid-template-columns: 1fr; }
+            .menu { display: none; } /* Hide menu on mobile for simplicity */
+            nav { justify-content: center; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="login-overlay">
+        <div class="login-box">
+            <h2><i class="fas fa-lock"></i> Geschützter Bereich</h2>
+            <p style="margin-bottom: 20px; opacity: 0.8;">Adolf-Grimme-Gesamtschule</p>
+            
+            <div class="input-group">
+                <label>Benutzername</label>
+                <input type="text" id="username" placeholder="Eingeben...">
+            </div>
+            <div class="input-group">
+                <label>Passwort</label>
+                <input type="password" id="password" placeholder="Eingeben...">
+            </div>
+            
+            <button class="login-btn" onclick="performLogin()">Einloggen</button>
+            <div id="error-message" class="error-msg">Zugangsdaten falsch!</div>
+        </div>
+    </div>
+
+    <div class="presentation-container" id="presentation">
+        
+        <nav>
+            <div class="logo">AGG Goslar</div>
+            <div class="menu">
+                <ul>
+                    <li><a href="#home">Start</a></li>
+                    <li><a href="#ziele">Ziele</a></li>
+                    <li><a href="#zielgruppe">Zielgruppe</a></li>
+                    <li><a href="#inhalt">Inhalt</a></li>
+                    <li><a href="#design">Design</a></li>
+                    <li><a href="#strategie">Strategie</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <section id="home" class="title-slide">
+            <div class="slide-content">
+                <h3>Adolf-Grimme-Gesamtschule</h3>
+                <h1>WPK SOZIALE MEDIEN</h1>
+                <p style="margin-top: 20px; font-size: 1.2rem; opacity: 0.8;">Präsentation der Strategie und Richtlinien</p>
+                <i class="fas fa-chevron-down" style="margin-top: 50px; font-size: 2rem; animation: bounce 2s infinite;"></i>
+            </div>
+        </section>
+
+        <section id="ziele">
+            <div class="slide-content">
+                <h2>Die Ziele für den Account</h2>
+                <ul>
+                    <li><i class="fas fa-check-circle"></i> Die Schule soll positiv in der Öffentlichkeit präsentiert werden.</li>
+                    <li><i class="fas fa-user-plus"></i> Durch Werbung neue Schüler*innen akquirieren.</li>
+                    <li><i class="fas fa-globe"></i> Reichweite im Landkreis Goslar erhöhen.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="zielgruppe">
+            <div class="slide-content">
+                <h2>Zielgruppe</h2>
+                <div class="grid-content">
+                    <div>
+                        <ul style="font-size: 1.1rem;">
+                            <li><i class="fas fa-bullseye"></i> Potenzielle Geldspender</li>
+                            <li><i class="fas fa-bullseye"></i> Eltern</li>
+                            <li><i class="fas fa-bullseye"></i> Schüler und Schülerinnen</li>
+                            <li><i class="fas fa-bullseye"></i> Lehrerinnen und Lehrer</li>
+                        </ul>
+                    </div>
+                    <div style="display: flex; justify-content: center; align-items: center; font-size: 5rem; color: rgba(255,255,255,0.2);">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="inhalt">
+            <div class="slide-content">
+                <h2>Inhalt der Posts</h2>
+                <div class="grid-content">
+                    <ul>
+                        <li><i class="fas fa-school"></i> Bilder von der Schule selbst</li>
+                        <li><i class="fas fa-project-diagram"></i> Projekte und AGs</li>
+                        <li><i class="fas fa-trophy"></i> Wettbewerbe (z.B. Sportfest)</li>
+                    </ul>
+                    <ul>
+                        <li><i class="fas fa-calendar-alt"></i> Wichtige Termine</li>
+                        <li><i class="fas fa-chalkboard-teacher"></i> Lehrercontent & Alltag</li>
+                        <li><i class="fas fa-camera"></i> Einblicke in den Schulalltag</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="design">
+            <div class="slide-content">
+                <h2>Gestaltungsrichtlinien</h2>
+                <p style="margin-bottom: 20px;">Das visuelle Erscheinungsbild (Corporate Identity):</p>
+                <ul>
+                    <li><i class="fas fa-palette"></i> <strong>Farben:</strong> Bunt aber stimmig (Pastell-Töne).</li>
+                    <li><i class="fas fa-eye-slash"></i> Nicht grell, eher weich und einladend.</li>
+                    <li><i class="fas fa-layer-group"></i> Einheitliches Muster im Feed.</li>
+                    <li><i class="fas fa-copyright"></i> Wasserzeichen / Logo Setzung beachten.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="strategie">
+            <div class="slide-content">
+                <h2>Posting Strategie</h2>
+                <div style="text-align: center; margin-top: 20px;">
+                    <div style="font-size: 1.5rem; margin-bottom: 20px; border: 2px dashed rgba(255,255,255,0.3); padding: 20px; border-radius: 15px;">
+                        <i class="fas fa-clock"></i> Min. <span class="highlight">3x wöchentlich</span> posten
+                    </div>
+                    <div style="font-size: 1.5rem; border: 2px dashed rgba(255,255,255,0.3); padding: 20px; border-radius: 15px;">
+                        <i class="fas fa-video"></i> Fokus auf <span class="highlight">Reels</span> (höhere Reichweite)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="regeln">
+            <div class="slide-content">
+                <h2>Verhaltensregeln & Datenschutz</h2>
+                <p style="font-size: 1.3rem; line-height: 1.6;">
+                    <i class="fas fa-exclamation-triangle" style="color: var(--accent);"></i><br>
+                    Damit wir die Fotos nutzen dürfen, brauchen wir von jedem (bzw. den Eltern) eine 
+                    <strong>kurze schriftliche Einverständniserklärung</strong>.
+                </p>
+            </div>
+        </section>
+
+        <section id="ende">
+            <div class="slide-content">
+                <h2>Quellen & Ende</h2>
+                <div style="font-size: 0.9rem; margin-bottom: 30px;">
+                    <p>Quellenangaben:</p>
+                    <a href="https://bildungskompass.landkreis-goslar.de" class="source-link" target="_blank">bildungskompass.landkreis-goslar.de</a>
+                    <a href="https://agg-goslar.de" class="source-link" target="_blank">agg-goslar.de</a>
+                </div>
+                <h1>Vielen Dank!</h1>
+                <p>Noch Fragen?</p>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // --- LOGIN LOGIC ---
+        function performLogin() {
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            const errorMsg = document.getElementById('error-message');
+            const overlay = document.getElementById('login-overlay');
+            const content = document.getElementById('presentation');
+
+            // Credentials check (Case sensitive)
+            if (user === "AGG-Goslar" && pass === "WPK.ZM") {
+                // Success
+                overlay.style.opacity = '0';
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    content.style.display = 'block';
+                    // Trigger animation for first slide
+                    revealSlides();
+                }, 500);
+            } else {
+                // Fail
+                errorMsg.style.display = 'block';
+                // Shake animation
+                const box = document.querySelector('.login-box');
+                box.style.transform = 'translateX(10px)';
+                setTimeout(() => box.style.transform = 'translateX(-10px)', 100);
+                setTimeout(() => box.style.transform = 'translateX(0)', 200);
+            }
+        }
+
+        // Allow Enter key for login
+        document.getElementById('password').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                performLogin();
+            }
+        });
+
+        // --- SCROLL ANIMATION ---
+        function revealSlides() {
+            const sections = document.querySelectorAll('section');
+            const windowHeight = window.innerHeight;
+
+            sections.forEach(section => {
+                const elementTop = section.getBoundingClientRect().top;
+                const elementVisible = 150;
+
+                if (elementTop < windowHeight - elementVisible) {
+                    section.classList.add("active");
+                }
+            });
+        }
+
+        window.addEventListener("scroll", revealSlides);
+        
+        // Bounce animation keyframes needed for CSS
+        const styleSheet = document.styleSheets[0];
+        styleSheet.insertRule(`
+            @keyframes bounce {
+                0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+                40% {transform: translateY(-20px);}
+                60% {transform: translateY(-10px);}
+            }
+        `, styleSheet.cssRules.length);
+
+    </script>
+</body>
+</html>
